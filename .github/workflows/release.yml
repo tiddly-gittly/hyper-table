@@ -64,7 +64,20 @@ jobs:
       - name: Install Dependencies
         run: pnpm install
 
-      - name: Install Playwright browsers
+      - name: Get Playwright version
+        id: pw-version
+        run: |
+          version=$(pnpm exec playwright --version)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-${{ runner.arch }}-playwright-chromium-${{ steps.pw-version.outputs.version }}
+
+      - name: Install Playwright browsers and system dependencies
+        timeout-minutes: 10
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Run unit tests
